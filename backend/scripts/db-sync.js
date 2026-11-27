@@ -28,12 +28,13 @@ function getDatabaseUrl() {
 
 function syncSchema() {
   const dbUrl = getDatabaseUrl();
-  if (!dbUrl) {
-    // e.g. CI builds where Vercel's sensitive env vars can't be pulled: keep the committed schema
-    console.log('[db-sync] No DATABASE_URL found; leaving schema.prisma unchanged.');
+  const isPostgres = !!dbUrl && (dbUrl.startsWith('postgresql:') || dbUrl.startsWith('postgres:'));
+  const isSqlite = !!dbUrl && dbUrl.startsWith('file:');
+  if (!isPostgres && !isSqlite) {
+    // Missing or masked URL (Vercel CI builds see sensitive vars as "[SENSITIVE]"): keep the committed schema
+    console.log('[db-sync] No usable DATABASE_URL found; leaving schema.prisma unchanged.');
     return;
   }
-  const isPostgres = dbUrl.startsWith('postgresql:') || dbUrl.startsWith('postgres:');
   const targetProvider = isPostgres ? 'postgresql' : 'sqlite';
 
   console.log(`[db-sync] DATABASE_URL detected: ${isPostgres ? 'PostgreSQL (Supabase)' : 'SQLite'}`);
