@@ -1,0 +1,21 @@
+# Shared development Dockerfile for JoraIQ.AI workspaces (frontend & backend)
+FROM node:20-alpine
+
+ARG WORKSPACE=backend
+
+# Prisma requires OpenSSL on Alpine Linux
+RUN apk add --no-cache openssl
+
+WORKDIR /app
+
+# Install workspace dependencies into container-local /app/node_modules
+COPY ${WORKSPACE}/package*.json ./
+RUN npm ci
+
+# Generate Prisma Client for Linux inside the container when building backend
+COPY ${WORKSPACE}/ ./
+RUN if [ "$WORKSPACE" = "backend" ] && [ -f "prisma/schema.prisma" ]; then \
+      npx prisma generate; \
+    fi
+
+CMD ["npm", "run", "dev"]
