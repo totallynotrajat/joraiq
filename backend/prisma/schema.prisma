@@ -1,5 +1,7 @@
 generator client {
-  provider = "prisma-client-js"
+  provider      = "prisma-client-js"
+  // CI builds on Ubuntu (debian engine); Vercel functions run on Amazon Linux (rhel engine)
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
 }
 
 datasource db {
