@@ -23,11 +23,16 @@ function getDatabaseUrl() {
       }
     }
   }
-  return 'file:./dev.db';
+  return null;
 }
 
 function syncSchema() {
   const dbUrl = getDatabaseUrl();
+  if (!dbUrl) {
+    // e.g. CI builds where Vercel's sensitive env vars can't be pulled: keep the committed schema
+    console.log('[db-sync] No DATABASE_URL found; leaving schema.prisma unchanged.');
+    return;
+  }
   const isPostgres = dbUrl.startsWith('postgresql:') || dbUrl.startsWith('postgres:');
   const targetProvider = isPostgres ? 'postgresql' : 'sqlite';
 
