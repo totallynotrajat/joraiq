@@ -73,7 +73,15 @@ export function configureApp(app: INestApplication) {
     .build();
 
   const document = SwaggerModule.createDocument(app, config);
-  SwaggerModule.setup('api/docs', app, document);
+  // Load Swagger UI assets from a CDN: serverless bundles don't ship swagger-ui-dist's static files
+  const swaggerCdn = 'https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/5.17.14';
+  SwaggerModule.setup('api/docs', app, document, {
+    customCssUrl: `${swaggerCdn}/swagger-ui.min.css`,
+    customJs: [
+      `${swaggerCdn}/swagger-ui-bundle.min.js`,
+      `${swaggerCdn}/swagger-ui-standalone-preset.min.js`,
+    ],
+  });
 }
 
 // Local standalone server bootstrap (runs on npm run start:dev / start:prod)
